@@ -25,7 +25,7 @@ def list_chat(user_id: str, limit: int = 15):
         .limit(limit)
         .execute()
     )
-   result = (
+    result = (
         get_client()
         .table("aichat")
         .select("*")
