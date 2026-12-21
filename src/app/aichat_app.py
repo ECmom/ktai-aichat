@@ -1,18 +1,13 @@
 from fastapi import FastAPI
 from src.api.llm_api import ask_llm
-from src.model.ChatModel import ChatModel
+from src.model.AiChatModel import AiChatModel
 import src.db.aichat as aichat
 
-app = FastAPI(title="AI Chat", description="AI Chat 입니다.")
+app = FastAPI()
 
 
-@app.get("/health", tags=["서버 상태"])
-def health():
-    return {"status": "ok"}
-
-
-@app.post("/chat", tags=["AI 채팅"])
-def chat(chat_model: ChatModel):
+@app.post("/")
+def chat(chat_model: AiChatModel):
     """ 사용자는 사용자 ID와 질문을 입력 한다. """
 
     # 1. DB(Supabase)에서 최근 대화 15개 불러오기
