@@ -1,54 +1,42 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Chat | 무엇이든 물어보세요</title>
-  <link rel="stylesheet" href="/assets/style.css">
-  <script defer src="/assets/app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layer | 의류 쇼핑몰</title>
+<link rel="stylesheet" href="/assets/style.css">
+<script defer src="/assets/app.js"></script>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="stars" viewBox="0 0 40 40">
-      <path fill="currentColor" d="M16 4Q18 18 32 21Q18 24 16 38Q13 24 0 21Q13 18 16 4M32 0Q33 7 40 8Q33 9 32 16Q31 9 24 8Q31 7 32 0"/>
-    </symbol>
-  </svg>
-  <header>
-    <div class="wrap bar">
-      <a class="logo" href="#" aria-label="AI Chat 홈"><svg><use href="#stars"/></svg>AI Chat</a>
-      <nav aria-label="주 메뉴">
-        <a href="#chat">AI 채팅</a><a href="#board">게시판</a><a href="#items">상품</a>
-      </nav>
-    </div>
-  </header>
-  <main class="wrap">
-    <section id="home" class="hero">
-      <div>
-        <h1>무엇이든<br>물어보세요<span>.</span></h1>
-        <p>일상 속 작은 궁금증부터 업무까지,<br>AI와 함께 답을 찾아보세요.</p>
-        <a class="primary" href="#chat">채팅 시작
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 12H21M14 5L21 12L14 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </a>
-      </div>
-      <article class="panel preview" aria-label="대화 예시">
-        <div class="top">
-          <strong><svg><use href="#stars"/></svg>대화 예시</strong>
-          <div class="controls">
-            <button aria-label="이전 예시" id="prev"></button>
-            <button aria-label="다음 예시" id="next"></button>
-          </div>
-        </div>
-        <div aria-live="polite">
-          <p class="question">회의가 10분 늦어진다고 팀에 알려야 해. 짧게 써 줘.</p>
-          <div class="author"><svg><use href="#stars"/></svg>AI Chat</div>
-          <p class="answer">오늘 회의는 예정 시간보다 10분 늦게 시작합니다. 양해 부탁드립니다.</p>
-        </div>
-        <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
-      </article>
-    </section>
-    <section id="chat" class="page" hidden>
+<header><div class="wrap bar">
+<a class="logo" href="#home">Layer<span>.</span></a>
+<nav><a href="#items">상품</a><a href="#board">게시판</a><a href="#chat">AI 채팅</a></nav>
+<a href="#cart" class="bag" aria-label="장바구니"><svg width="23" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7H20L21 22H3Z M8 10V6a4 4 0 0 1 8 0V10"/></svg><b>0</b></a>
+</div></header>
+<main class="wrap">
+<section id="home">
+<div class="hero">
+<div><small>LAYER &nbsp; / &nbsp; DAILY WEAR</small>
+<h1>매일 입고 싶은<br>옷을 찾아보세요</h1>
+<a class="primary" href="#items">상품 보기　↗</a></div>
+<svg viewBox="0 0 500 380" aria-hidden="true">
+<defs>
+<pattern id="stripe" width="10" height="48" patternUnits="userSpaceOnUse"><rect width="10" height="48" fill="#fff9e9"/><rect width="10" height="22" fill="#183fa8"/></pattern>
+<pattern id="rib" width="5" height="4" patternUnits="userSpaceOnUse"><rect width="5" height="4" fill="#17388a"/><path d="M1 0V4" stroke="#3158b9"/></pattern>
+</defs>
+<g transform="rotate(12 250 190)" stroke="#102e74" stroke-width="2">
+<path fill="url(#stripe)" d="M200 38L115 66Q99 72 91 100L29 274L98 302L146 179L139 323H361L354 179L402 302L471 274L409 100Q401 72 385 66L300 38Z"/>
+<path fill="url(#rib)" d="M139 323H361V350H139Z M29 274L98 302L88 326L19 298Z M402 302L471 274L481 298L412 326Z M196 40Q250 2 304 40C297 104 203 104 196 40Z"/>
+<path fill="#11285f" d="M211 37Q250 16 289 37C280 76 220 76 211 37Z"/>
+<path fill="none" opacity=".55" d="M115 66Q149 103 146 179M385 66Q351 103 354 179"/>
+<path fill="#102e74" opacity=".17" stroke="none" d="M146 179L139 323H162Z M354 179L361 323H332Z"/>
+</g>
+<g transform="translate(389 272) rotate(-13)"><circle r="51" fill="#deff72"/><text y="9" text-anchor="middle" font-size="28" font-weight="900" letter-spacing="-2">Layer.</text></g>
+</svg></div>
+<h2>전체 상품</h2><div class="list" aria-live="polite"></div>
+</section>
+<section id="detail" hidden><a href="#items">← 상품 목록</a><div aria-live="polite"></div></section>
+<section id="cart" hidden><h2>장바구니</h2><div aria-live="polite"></div></section>    <section id="chat" class="page" hidden>
       <h2>AI 채팅</h2>
       <div class="panel">
         <div role="log" id="history"></div>
@@ -62,7 +50,7 @@
       <h2>게시판</h2><div class="list" aria-live="polite"></div>
     </section>
     <section id="items" class="page" hidden>
-      <h2>상품</h2><div class="list" aria-live="polite"></div>
+      <h2>상품</h2><form id="search"><select aria-label="카테고리"><option value="">전체</option></select><input type="search" maxlength="100" placeholder="상품명 검색" aria-label="상품명"><button class="primary">검색</button></form><div class="list" aria-live="polite"></div>
     </section>
   </main>
 </body>
