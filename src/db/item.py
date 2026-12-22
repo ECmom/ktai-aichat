@@ -34,34 +34,58 @@ def get_item(item_id):
     return rows[0] if rows else None
 
 
-def create_item(name, price, rate):
+def create_item(name, price, rate, **details):
     record = {
         "id": get_date_key(),
         "name": name,
         "price": price,
         "rate": rate,
+        **details,
     }
     result = get_client().table("item").insert(record).execute().data
     return result[0]
 
 
-def list_items():
-    rows = get_client().table("item").select("*").execute().data
-    return rows
+def list_items(q=None, category_id=None):
+    query = get_client().table("item").select("*")
+    if q:
+        query = query.ilike("name", f"%{q}%")
+    if category_id:
+        query = query.eq("category_id", str(category_id))
+    return query.execute().data
 
 
-def update_item(item_id, name, price, rate):
+def list_categories():
+    return get_client().table("category").select("*").order("name").execute().data
+
+
+def create_category(name):
+    return get_client().table("category").insert({"name": name}).execute().data[0]
+
+
+def list_options(item_id):
+    return (get_client().table("item_option").select("*")
+            .eq("item_id", item_id).order("color").order("size").execute().data)
+
+
+def set_stock(item_id, color, size, stock):
+    row = dict(item_id=item_id, color=color, size=size, stock=stock)
+    return (get_client().table("item_option")
+            .upsert(row, on_conflict="item_id,color,size").execute().data[0])
+
+
+def update_item(item_id, name, price, rate, **details):
     rows = (
         get_client()
         .table("item")
-        .update({"name": name, "price": price, "rate": rate})
+        .update({"name": name, "price": price, "rate": rate, **details})
         .eq("id", item_id)
         .execute()
         .data
     )
-    return rows[0]
+    return rows[0] if rows else None
 
 
 def delete_item(item_id):
     rows = get_client().table("item").delete().eq("id", item_id).execute().data
-    return rows[0]
+    return rows[0] if rows else None
