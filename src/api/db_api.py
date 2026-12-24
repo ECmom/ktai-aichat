@@ -1,32 +1,48 @@
 import os
-from datetime import datetime, timedelta, timezone
-from dotenv import load_dotenv
-from supabase import create_client
 
+from dotenv import load_dotenv
+from fastapi import HTTPException
+from supabase import create_client
 
 
 def get_client():
     load_dotenv()
-    url = os.getenv("SUPABASE_URL")
-    key = os.getenv("SUPABASE_KEY")
+    url, key = os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_KEY")
     if not url or not key:
-        raise Exception("Supabase 연결 설정을 확인하세요.") from None
+        raise HTTPException(503, "Supabase 연결 설정을 확인하세요.")
     return create_client(url, key)
 
 
-def get_ko_time(str_date):
-    kst = timezone(timedelta(hours=9))
-    iso_date = datetime.fromisoformat(str_date)
-    return iso_date.astimezone(kst).strftime("%Y년%m월%d일 %H:%M:%S")
+def list_rows(table):
+    client = get_client()
+    rows = []
+    while True:
+        start = len(rows)
+        result = (client.table(table).select("*", count="exact").order("id")
+                  .range(start, start + 499).execute())
+        rows.extend(result.data)
+        if not result.data or len(rows) >= result.count:
+            return rows
 
 
-def get_date_key():
-    kst = timezone(timedelta(hours=9))
-    now = datetime.now(kst)
-    return now.strftime("%Y%m%d%H%M%S%f")
+def one(query):
+    rows = query.execute().data
+    if not rows:
+        raise HTTPException(404, "해당 항목이 없습니다. 목록을 다시 확인하세요.")
+    return rows[0]
 
 
-def get_board(board_id):
-    board = get_client().table("board").select("*").eq("id", board_id).execute().data[0]
-    return board
+def find(table, row_id):
+    return one(get_client().table(table).select("*").eq("id", row_id))
 
+
+def save(table, body, row_id=None):
+    target = get_client().table(table)
+    data = body.model_dump(mode="json")
+    if row_id is None:
+        return one(target.insert(data))
+    return one(target.update(data).eq("id", row_id))
+
+
+def remove(table, row_id):
+    return one(get_client().table(table).delete().eq("id", row_id))

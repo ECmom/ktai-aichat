@@ -1,4 +1,8 @@
+import os
 from pathlib import Path
+from dotenv import load_dotenv
+
+import httpx
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, JSONResponse
@@ -9,14 +13,17 @@ import src.app.board_app as board
 import src.app.item_app as item
 
 
-app = FastAPI(title="의류 쇼핑몰 API", version="0.2.0",
-              openapi_tags=[{"name": "상품과 재고"}])
+app = FastAPI(title="냉장고 파먹기 AI 셰프", version="1.0.0")
 
+
+@app.exception_handler(httpx.RequestError)
+async def unavailable(request, exc):
+    return JSONResponse(status_code=503, content={"detail": "Supabase 연결을 확인하세요."})
 
 @app.exception_handler(APIError)
 async def database_error(request, exc):
     if exc.code in {"PGRST205", "PGRST204", "42P01", "42703"}:
-        status, detail = 503, "Supabase에 sql/schema.sql 적용 여부를 확인해 주세요."
+        status, detail = 503, "Supabase 냉장고 테이블과 컬럼을 확인하세요."
     elif exc.code in {"23505", "23503"}:
         status, detail = 409, "중복 값 또는 연결된 데이터를 확인해 주세요."
     elif exc.code == "42501":
@@ -30,26 +37,24 @@ app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
 
 
 @app.get("/", include_in_schema=False)
+@app.get("/ui/items", include_in_schema=False)
+@app.get("/ui/chat", include_in_schema=False)
+@app.get("/ui/board", include_in_schema=False)
 def home():
     return FileResponse(WEB / "index.html")
 
 
-app.include_router(
-    aichat.app.router,
-    prefix="/aichat",
-    tags=["Ai Chat"]
-)
-app.include_router(
-    board.app.router,
-    prefix="/board",
-    tags=["Board API"]
-)
-app.include_router(
-    item.app.router,
-    prefix="/item",
-    tags=["상품과 재고"]
-)
+app.include_router(aichat.router, prefix="/aichat", tags=["AI 셰프"])
+app.include_router(board.router, prefix="/board", tags=["레시피 보관함"])
+app.include_router(item.router, prefix="/item", tags=["식재료 관리"])
+
 
 @app.get("/health")
 def health():
-    return{"status":"OK"}
+    return {"status": "OK"}
+
+
+@app.get("/ui/map-config")
+def map_config():
+    load_dotenv()
+    return {"key": os.getenv("KAKAO_MAP_JS_KEY", "").strip()}
